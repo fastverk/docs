@@ -8,6 +8,12 @@ migration to it: which source repos are retired, which stay live, and what
 rename `module(name = …)`, does not bump `module(version = …)`, and does not
 break a published registry version.
 
+## Current development repositories
+
+- Botnoc, its plugins, and the shared plugin crates now live in `fastverk/fastverk`. Start from the repository root for the shared Bazel and Cargo workspace. The deployables retain independent release targets.
+- Native macOS and iOS app code lives under `fastverk-app/` in [`fastverk/desktop`](https://github.com/fastverk/desktop), alongside the `fvkit/` runtime. The [standalone app repository](https://github.com/fastverk/fastverk-app) carries historical releases and source tags. New changes belong in Desktop.
+- Public service contracts live in [`fastverk/contracts`](https://github.com/fastverk/contracts), with gateway and adapter implementations in [`fastverk/platform`](https://github.com/fastverk/platform).
+
 ## What "retired" means
 
 A retired repo stops being an **edit surface**. It is not deleted, not
@@ -87,7 +93,6 @@ not move, and are not pending moves.
 
 | Repo | Why it stays |
 | --- | --- |
-| `botnoc` | Console / control plane. Carved **out** of `fastverk/fastverk` deliberately; do not lift it back. |
 | `agents` | K8s agent fleet operator. Only its `agent.v1` protos were consolidated into `contracts`. |
 | `deploy` | Cluster GitOps: operator, BuildRun, ArgoCD app-of-apps. |
 | `spec` | Native Lean/RDF spine — not a subtree of sibling repos. |
@@ -95,15 +100,15 @@ not move, and are not pending moves.
 | `catalog` | Product-as-code: tiers, features, quotas. Feeds `site`. |
 | `brand`, `site`, `docs`, `pitch` | Identity, marketing, documentation. Explicitly excluded from the desktop vehicle. |
 | `geetch` | Implements `forge.v1`, but is still a scaffold. **Pending** import into `platform`; see that LEDGER. |
-| `fastverk` | Meta-repo. Narrowed rather than retired — see below. |
+| `fastverk` | Botnoc console, control plane, and plugins, with a shared root build. |
 | `agent` | GitHub App identity. A stub, not a module. Distinct from `agents`. |
 | Engines: `polyglot`, `agora`, `mycelium`, `pinax`, `crank`, `decomposer` | Products in their own right; consumed as modules or plugins. |
 | Infra: `landing-zone`, `runners`, `images`, `badge` | AWS accounts, CI runners, build images, badge server. |
 | `next.js` | External OSS fork. Not part of the constellation. |
 
-## The `fastverk` meta-repo: reconcile before deleting
+## Historical desktop reconciliation notes
 
-`fastverk` owns real, unduplicated work — the `fv` product CLI,
+At the time of the desktop import, `fastverk` owned unduplicated work — the `fv` product CLI,
 `proto/fastverk/build/v1/graph.proto`, the devcontainer, the migration and
 workspace tooling, and the org design corpus. It **also** carries trees that
 duplicate the desktop vehicle: `app/desktop`, `app/settings`,
@@ -167,76 +172,10 @@ Removing these trees is a **reconciliation**, not a deletion:
 Until step 2 has a green macOS build, the duplicated trees stay. A blind
 delete here would ship exactly the regression this page exists to prevent.
 
-## Plugin crates: one authoritative copy
+## Shared Botnoc crates
 
-`fastverk-layout`, `fastverk-mcp`, and `fastverk-plugin-server` existed twice
-— in `botnoc/crates/` and in
-[`fastverk-plugin-crates`](https://github.com/fastverk/fastverk-plugin-crates).
-The README called botnoc authoritative. It was not:
+The canonical copies of `fastverk-layout`, `fastverk-mcp`, and `fastverk-plugin-server` are under `libs/plugin-crates/` in `fastverk/fastverk`. Botnoc and its plugins use local Bazel targets and the root Cargo lockfile. Older releases retain their original source tags for provenance.
 
-| Crate | botnoc | fastverk-plugin-crates |
-| --- | ---: | ---: |
-| `fastverk-layout` | 684 lines | **1356** (adds pre-generated `proto_gen.rs`, vendored protos, tests) |
-| `fastverk-mcp` | 220 lines | **304** |
-| `fastverk-plugin-server` | 333 lines | **573** (adds `Caller` / `caller()` and `facade_with_mcp()`) |
+## Remaining desktop cutover checks
 
-Development landed in the copy labelled "mirror" and was never back-ported.
-A botnoc→mirror sync would have deleted the gateway identity contract and the
-MCP facade that deployed plugins depend on.
-
-**`fastverk-plugin-crates` is authoritative.** Standalone `plugin-*` repos
-already consume it by per-crate tag, and `rules_fastverk_plugin` wires it in.
-The botnoc copies are the fork to converge.
-
-Converging them means moving botnoc's six in-repo plugins from path-deps to
-tagged git-deps, which changes crate resolution across an isolated
-`crate_universe` boundary. That is a build-verified change, not a copy, and
-is tracked separately. Until it lands, a drift guard reports when the two
-diverge further, and the authority is recorded in both READMEs so nobody
-"fixes" the direction by copying the wrong way.
-
-## Sequencing
-
-Each step is independently verifiable and none of them break a consumer.
-
-1. **Retire the six in-sync source repos.** Banner + `retired` workflow.
-   Safe now precisely *because* they are in sync — no unimported work is
-   stranded. ✅
-2. **Record authority for the plugin crates** and make the divergence
-   visible. ✅
-3. **Reconcile the `fastverk` meta-repo duplicates** — port the two
-   meta-repo-ahead trees into the vehicle, verify on macOS, then delete.
-   Needs a macOS build; see above.
-4. **Publish from vehicle tags.** Cut the next `fvkit` / `forge` release from
-   `<module>/vX.Y.Z` on the vehicle via `rels`. Until this lands, no consumer
-   depends on the vehicle, which is why archiving waits.
-5. **Point implementations at `contracts`.** Each `platform` module
-   `bazel_dep`s `fastverk_contracts` and stops exporting its own proto copy,
-   with a CI ratchet so drift fails.
-6. **Converge the botnoc plugin crates** onto tagged git-deps.
-7. **Import `geetch`** into `platform` when it is past scaffold.
-8. **Archive the retired remotes** — owner action, only after step 4.
-
-Steps 1 and 2 are done. Step 3 is the next one with real code motion, and it
-is deliberately *not* batched with step 1: retiring a repo whose tree is
-identical to the vehicle's is a bookkeeping change, while reconciling one
-whose tree has diverged is a build-verified merge.
-
-## What consolidation must not do
-
-- **Do not lift `botnoc` back into `fastverk`.** The 2026-06 carve-out was
-  deliberate; the old `MIGRATION.md` Phase 4 that proposes it is superseded.
-- **Do not collapse the vehicles into one Bazel module.** `fvkit` and
-  `fastverk-app` version independently — [one thing per
-  module](philosophy.md).
-- **Do not merge `deploy` with `landing-zone`,** or `botnoc` with `agents`.
-  Cluster GitOps, AWS account topology, console, and agent fleet are four
-  planes with four failure modes.
-- **Do not subtree `brand` into a vehicle.** `site` and `docs` consume it
-  too; the desktop LEDGER excludes it on purpose.
-- **Do not sync duplicated trees by copying, in either direction.** Two
-  independent findings on this page say the same thing: the plugin-crate copy
-  labelled authoritative was the stale one, and the meta-repo trees that look
-  like abandoned forks include the *newest* copy of `app/settings`. Which
-  side is ahead is a per-tree question — sometimes a per-file one — so
-  converge with a diff and a date, never with a `cp -r`.
+Before archiving a standalone desktop source, verify that a release from Desktop passes its platform checks, that the installed updater follows the Desktop release feed, and that published registry versions and Git pins still resolve. Keep the previous release available for rollback.

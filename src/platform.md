@@ -5,7 +5,7 @@ The products that sit on top of the constellation.
 | | |
 |---|---|
 | [**fvkit**](https://github.com/fastverk/desktop/tree/main/fvkit) | core/runtime — the platform library + the `fvd` daemon (volumes, bazelrc, connections, maintenance, updater). Git vehicle: [`fastverk/desktop`](https://github.com/fastverk/desktop). |
-| [**fastverk-app**](https://github.com/fastverk/desktop/tree/main/fastverk-app) | the macOS desktop app — a menu-bar control plane for the works. Same desktop vehicle. |
+| [**fastverk-app**](https://github.com/fastverk/desktop/tree/main/fastverk-app) | the native macOS and iOS apps, maintained in the same repository as the shared runtime. |
 | [**brand**](https://github.com/fastverk/brand) | the visual identity — one parametric source for the mark, icons, brandbook, decks, and this docs theme |
 
 Managed cloud RBE + cache, a WireGuard mesh, and source hosting compose on top:
@@ -23,8 +23,7 @@ The server side installs into *your own* AWS account in one launch — a single
 CloudFormation stack brings up the cluster, nodes, TLS, and DNS, reachable at
 your own domain with no manual steps. The plugin runtime (gRPC-service plugins,
 discovered and routed like QueryRPC) lets features ship as narrowly-scoped
-modules in [`plugin-shell`](https://github.com/fastverk/plugin-shell) without
-forking the core.
+deployables in `fastverk/fastverk`, using the shared Botnoc build and independent release targets.
 
 ## Keyless workload identity
 

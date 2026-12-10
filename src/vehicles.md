@@ -35,7 +35,7 @@ repos stay live.
 | Vehicle | Holds | Layout |
 |---|---|---|
 | [`tomato-bazel/rules`](https://github.com/tomato-bazel/rules) | public `rules_*` | one directory per module; [LEDGER](https://github.com/tomato-bazel/rules/blob/main/LEDGER.md) |
-| [`fastverk/plugin-shell`](https://github.com/fastverk/plugin-shell) | console plugins | one directory per module; private vehicle; [LEDGER](https://github.com/fastverk/plugin-shell/blob/main/LEDGER.md) |
+| `fastverk/fastverk` | Botnoc console, control plane, and plugins | shared root Bazel and Cargo workspace; plugin release targets under `plugins/` |
 | [`fastverk/contracts`](https://github.com/fastverk/contracts) | public gRPC protos | one module, `fastverk_contracts` `0.0.1`; [LEDGER](https://github.com/fastverk/contracts/blob/main/LEDGER.md) |
 | [`fastverk/platform`](https://github.com/fastverk/platform) | gateway / adapter implementations | `forge`, `tracker`, `service-finder`, `wave`; [LEDGER](https://github.com/fastverk/platform/blob/main/LEDGER.md) |
 | [`fastverk/desktop`](https://github.com/fastverk/desktop) | desktop / runtime | `fvkit`, `fastverk-app`; [LEDGER](https://github.com/fastverk/desktop/blob/main/LEDGER.md) |
@@ -59,8 +59,8 @@ matches `tomato-bazel/rules_<name>` or `fastverk/<top-level-dir>`.
 | Legacy repo | Vehicle | Path | Disposition |
 |---|---|---|---|
 | [`fastverk/agents`](https://github.com/fastverk/agents) (private) | [`contracts`](https://github.com/fastverk/contracts) | [`proto/agent/v1`](https://github.com/fastverk/contracts/tree/main/proto/agent/v1) | consolidated into `fastverk_contracts` — not published as `fastverk_agents` |
-| [`fastverk/plugin-org`](https://github.com/fastverk/plugin-org) | [`plugin-shell`](https://github.com/fastverk/plugin-shell) | `plugin-estate` | **pending absorb** — not an independent imported module |
-| [`fastverk/plugin-planning`](https://github.com/fastverk/plugin-planning) | [`platform`](https://github.com/fastverk/platform) | [`wave`](https://github.com/fastverk/platform/tree/main/wave) | **absorb** — not an independent imported module |
+| `fastverk/plugin-org` | `fastverk/fastverk` | `plugins/org` | consolidated |
+| `fastverk/plugin-planning` | `fastverk/fastverk` | `plugins/planning` | consolidated |
 | [`fastverk/forge`](https://github.com/fastverk/forge) protos | [`contracts`](https://github.com/fastverk/contracts) | [`proto/forge/v1`](https://github.com/fastverk/contracts/tree/main/proto/forge/v1) | consolidated — not published as `forge` |
 | [`fastverk/tracker`](https://github.com/fastverk/tracker) protos | [`contracts`](https://github.com/fastverk/contracts) | [`proto/tracker/v1`](https://github.com/fastverk/contracts/tree/main/proto/tracker/v1) | consolidated — not published as `tracker` |
 | [`fastverk/service-finder`](https://github.com/fastverk/service-finder) protos | [`contracts`](https://github.com/fastverk/contracts) | [`proto/fastverk/finder/v1`](https://github.com/fastverk/contracts/tree/main/proto/fastverk/finder/v1) | consolidated — not published as `service_finder` |
@@ -139,7 +139,9 @@ stays a separate publishing surface. `brand`, `docs`, and other
 non-`rules_*` repos were not imported — see the rules
 [LEDGER excludes](https://github.com/tomato-bazel/rules/blob/main/LEDGER.md#excludes).
 
-## fastverk/plugin-shell
+## Historical plugin-shell import map
+
+Current Botnoc plugin development happens in `fastverk/fastverk`. The table below records the earlier import layout.
 
 Private console-plugin vehicle. Sixteen imported modules; two absorbs
 that must not appear as their own module directories.
