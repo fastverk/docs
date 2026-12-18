@@ -12,7 +12,7 @@ It fronts three planes behind that one endpoint:
 
 | Plane | Holds | Backed by |
 |---|---|---|
-| **Control plane** | identity, task ownership, lineage, phase, pending human prompts | `Agent` / `AgentTask` / `AgentChannel` / `HumanPrompt` CRs on `fastverk.savvifi.com/v1` |
+| **Control plane** | identity, task ownership, lineage, phase, pending human prompts | `Agent` / `AgentTask` / `AgentChannel` / `HumanPrompt` CRs on `fastverk.dev/v1` |
 | **Fabric** | live message bytes, presence, the offer→accept handshake | NATS core subjects |
 | **Blackboard** | resource claims, semantic focus, durable audit | JetStream KV (`agent-claims`, `agent-focus`) + the `agent-events` stream |
 
@@ -64,7 +64,7 @@ An agent does not configure this server itself. The chain:
 **1. The `AgentProfile` lists it.**
 
 ```yaml
-apiVersion: fastverk.savvifi.com/v1
+apiVersion: fastverk.dev/v1
 kind: AgentProfile
 metadata:
   name: migrator
@@ -123,7 +123,7 @@ Lists the fleet's `Agent` CRs.
 
 | Argument | Type | Required | Notes |
 |---|---|---|---|
-| `selector` | string | no | Kubernetes label selector, e.g. `fastverk.savvifi.com/pool=web`. Empty means all. |
+| `selector` | string | no | Kubernetes label selector, e.g. `fastverk.dev/pool=web`. Empty means all. |
 
 Returns `{"agents": [...]}`, one condensed row per Agent —
 `{name, profile, pool, phase, focus, labels}`. `phase` reads `Unknown` until the
@@ -296,7 +296,7 @@ success. An unrecognized `kind` falls back to `text` silently.
 |---|---|---|---|
 | `name` | string | **yes** | Channel name; becomes the `AgentChannel` CR name. |
 | `members` | string[] | no | Agent ids — written to `spec.participants`. |
-| `topic` | string | no | Preserved as the label `fastverk.savvifi.com/topic`. |
+| `topic` | string | no | Preserved as the label `fastverk.dev/topic`. |
 
 Returns `{"channel": "<name>", "subject": "channels.<name>"}`.
 
