@@ -12,6 +12,13 @@ additional-css = ["theme/css/custom.css"]
 no-section-label = true
 git-repository-url = "https://github.com/fastverk"
 edit-url-template = "https://github.com/fastverk/docs/edit/main/{path}"
+# mdBook 0.5 publishes static files under content-hashed names by default
+# (fonts/brand-medium-f0bfb6e3.ttf) but does not rewrite the url(...) in the
+# theme's fonts/fonts.css, which names the plain file. That file is not
+# published, so both Space Grotesk faces 404 and pages fall back to the system
+# font. Unhashed names make the theme's URLs resolve. The cost: asset names stop
+# changing with content, so browsers rely on ordinary HTTP caching.
+hash-files = false
 
 # Every page an earlier version published still lands somewhere. The guides that
 # were folded go to the page that replaced them; the rules_* catalogue and the
