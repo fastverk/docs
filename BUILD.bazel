@@ -26,5 +26,21 @@ tomato_mdbook(name = "site")
 # no sh_test and no C++ toolchain.
 build_test(
     name = "site_test",
-    targets = [":site"],
+    targets = [
+        ":site",
+        ":trial_theme_check",
+    ],
+)
+
+# TRIAL ONLY, do not merge. Fails unless the built site's stylesheet carries the
+# highlight contrast overrides from fastverk/brand, and prints where they landed.
+genrule(
+    name = "trial_theme_check",
+    srcs = [":site"],
+    outs = ["trial_theme_check.txt"],
+    cmd = """
+T=$$(mktemp -d)
+for f in $(SRCS); do case $$f in *.tar.gz) tar -xzf $$f -C $$T ;; esac; done
+(cd $$T && grep -rlF '#d17575' . && grep -rlF '#7d9b00' . && grep -rlF '#e16a6b' . && find . -name '*.ttf' -o -name '*.woff2' -o -name 'favicon*') | sort -u | tee $@ >&2
+""",
 )

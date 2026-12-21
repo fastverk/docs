@@ -21,7 +21,7 @@ bazel_dep(name = "brand", version = "0.3.1")
 # dependency. Replaced by a plain version bump once the release exists.
 git_override(
     module_name = "brand",
-    commit = "58f7cfa7c564f348194ba3a8c1cc620855242e90",
+    commit = "a11f47732164c27f13ea22ea3fe659aa63a15b10",
     remote = "https://github.com/fastverk/brand.git",
 )
 # stardoc for the per-module API reference layer (wired in a follow-up).
