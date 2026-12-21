@@ -12,9 +12,18 @@ module(
 # fastverk_mdbook (the brand-themed mdBook macro) comes from rules_fastverk;
 # it wraps rules_mdbook + stages @brand//mdbook:theme. brand 0.3.0 carries the
 # theme. All resolve from the registry (no overrides needed).
-bazel_dep(name = "rules_tomato", version = "0.1.0")
+bazel_dep(name = "rules_tomato", version = "0.1.2")
 bazel_dep(name = "rules_mdbook", version = "0.3.1")
 bazel_dep(name = "brand", version = "0.3.1")
+
+# TRIAL ONLY — do not merge. Builds the site against fastverk/brand main before
+# a brand release is cut, to find out whether the generated theme builds as a
+# dependency. Replaced by a plain version bump once the release exists.
+git_override(
+    module_name = "brand",
+    commit = "bb4165e3131e8b11d8da408c89d4ab03991c5593",
+    remote = "https://github.com/fastverk/brand.git",
+)
 # stardoc for the per-module API reference layer (wired in a follow-up).
 bazel_dep(name = "stardoc", version = "0.7.2")
 bazel_dep(name = "bazel_skylib", version = "1.8.2")

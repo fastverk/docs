@@ -8,6 +8,16 @@ common --registry=https://bcr.bazel.build/
 # Every dep is public (brand, rules_fastverk, rules_mdbook, stardoc, BCR), so no
 # credential helper is needed — the docs build is keyless.
 
+# The brand theme is generated at build time (fastverk/brand >= 0.4.0), which
+# builds protoc with the hermetic zig C++ toolchain brand registers. These are
+# the flags fastverk/brand's own .bazelrc sets for that toolchain; a dependency's
+# .bazelrc does not apply here, so they are repeated.
+common --enable_platform_specific_config
+build:macos --sandbox_add_mount_pair=/var/tmp
+build:linux --sandbox_add_mount_pair=/tmp
+build:linux --host_linkopt=-Wl,--no-gc-sections
+build:linux --linkopt=-Wl,--no-gc-sections
+
 # Match the worker platform advertised by the Boston build pool, as fastverk/site
 # does. Without an `rbe` config the build runner falls back to a default platform
 # that no worker advertises, and every remote action fails with "No workers exist".
