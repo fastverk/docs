@@ -41,6 +41,6 @@ genrule(
     cmd = """
 T=$$(mktemp -d)
 for f in $(SRCS); do case $$f in *.tar.gz) tar -xzf $$f -C $$T ;; esac; done
-(cd $$T && grep -rlF '#d17575' . >/dev/null && echo "@@FILES" && find . -type f ! -name '*.html' | sort && for f in theme/css/custom-*.css favicon-*.svg; do echo "@@BEGIN $$f"; cat $$f; echo; echo "@@END $$f"; done && echo "@@HEAD" && sed -n '1,/<\/head>/p' index.html) | tee $@ >&2
+(cd $$T && grep -rlF '#d17575' . >/dev/null && echo "@@FILES" && find . -type f ! -name '*.html' | sort && for f in theme/css/custom-*.css favicon-*.svg; do echo "@@BEGIN $$f"; cat $$f; echo; echo "@@END $$f"; done && echo "@@HEAD" && sed -n '1,/<.head>/p' index.html) | tee $@ >&2
 """,
 )
