@@ -1,15 +1,14 @@
 name: docs
 
 # Build the branded mdBook (bazel //:site) and publish to GitHub Pages at
-# docs.fastverk.com. Rebuilds:
-#   - push        — content/theme/build changes on main
-#   - schedule    — nightly, so the registry-harvested module catalog stays fresh
-#   - workflow_dispatch — manual
-#   - repository_dispatch (docs-rebuild) — fired by OTHER repos when they
-#     change/release/deploy, so per-module docs + the catalog track the world.
-#     A constellation repo triggers it with:
-#       gh api repos/fastverk/docs/dispatches -f event_type=docs-rebuild
-#     (wired centrally via rules_ci's fastverk_project once the ratchet lands).
+# docs.fastverk.com. Rebuilds on a push that touches the book, on manual
+# dispatch, nightly, and on repository_dispatch (docs-rebuild).
+#
+# The nightly and repository_dispatch triggers date from when this site
+# harvested the rules_* reference and the module catalogue. Both now live at
+# docs.tbzl.dev and nothing here is generated, so those two triggers only
+# re-publish the same pages. They are left in place; remove them when
+# convenient.
 on:
   push:
     branches: [main]
@@ -44,16 +43,6 @@ jobs:
           bazelisk-cache: true
           disk-cache: true
           repository-cache: true
-
-      # Harvest each module's committed stardoc reference (docs/*.md) + the
-      # module catalog into the book. The harvested sources are public, so the
-      # default token suffices. Nightly + repository_dispatch keep them current.
-      - name: harvest module reference (stardoc) + catalog (registry)
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          ./tools/harvest-reference.sh
-          ./tools/harvest-catalog.sh
 
       # Build the branded book. Every dep (brand, rules_fastverk, rules_mdbook,
       # stardoc) is public, so the build is KEYLESS — no credential helper, no
