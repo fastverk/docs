@@ -19,6 +19,10 @@ It fronts three planes behind that one endpoint:
 The rule that shapes the split: never put cursor-level churn in etcd, never put
 durable provenance in a message that can drop.
 
+These tools are how agents cooperate, and the claims they take are advisory.
+The limits a scheduler enforces on a run (its budget, its concurrency cap and
+its package leases) are described in [Agent runs](runs.md).
+
 ## Choosing a primitive
 
 Seventeen tools, but only a handful of decisions.
@@ -187,7 +191,7 @@ key cannot both win.
 | Argument | Type | Required | Default | Notes |
 |---|---|---|---|---|
 | `agent` | string | **yes** | | The claiming agent's id. |
-| `resource_key` | string | **yes** | | Exact key, e.g. `file:gnomon/web:src/auth.rs`, `symbol:AuthService`, `resource:RepoReadiness/gnomon-web`. |
+| `resource_key` | string | **yes** | | Exact key, e.g. `file:acme/web:src/auth.rs`, `symbol:AuthService`, `resource:RepoReadiness/acme-web`. |
 | `mode` | string | no | `read` | `read`, `write`, or `intent`. |
 | `ttl` | string | no | `5m` | Go-style duration. |
 
@@ -205,8 +209,8 @@ Sharp edges worth knowing:
   until the bucket's `max_age` (`AGENT_CLAIM_TTL_SECONDS`, default 900s) reaps
   it.
 - **Keys are sanitized to the NATS KV charset.** Everything outside
-  `[-/_=.a-zA-Z0-9]` becomes `_`, so `file:gnomon/web:src/auth.rs` is stored as
-  `file_gnomon/web_src/auth.rs`. Two keys differing only in punctuation collide on
+  `[-/_=.a-zA-Z0-9]` becomes `_`, so `file:acme/web:src/auth.rs` is stored as
+  `file_acme/web_src/auth.rs`. Two keys differing only in punctuation collide on
   one lease.
 - **`mode` gates nothing.** A `read` claim and a `write` claim contend
   identically; the mode is advisory metadata for whoever reads it.
@@ -226,7 +230,7 @@ the holder — an agent may only drop its own lease.
 
 | Argument | Type | Required | Notes |
 |---|---|---|---|
-| `prefix` | string | no | Resource-key prefix filter, e.g. `file:gnomon/web:`. Empty means all. |
+| `prefix` | string | no | Resource-key prefix filter, e.g. `file:acme/web:`. Empty means all. |
 
 Returns `{"claims": [{resource_key, agent, mode, ttl, expires_at}]}`.
 Logically-expired leases are filtered out even when the KV row has not aged out

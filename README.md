@@ -1,45 +1,63 @@
 # fastverk/docs
 
-The **docs.fastverk.com** site — a Bazel-native [mdBook](https://github.com/fastverk/rules_mdbook)
-themed with the brand ([`@brand//mdbook:theme`](https://github.com/fastverk/brand)).
+The **docs.fastverk.com** site: user documentation for fastverk, as a Bazel-built
+[mdBook](https://github.com/tomato-bazel/rules_mdbook) themed with the brand
+(`@brand//mdbook:theme`, from [`fastverk/brand`](https://github.com/fastverk/brand)).
 
 ```
 bazel build //:site     # -> bazel-bin/site.tar.gz (rendered HTML)
 ```
 
-Until `brand >= 0.3.0` (with the mdBook theme) is published to the registry,
-build with a local override:
+## What is here
 
-```
-bazel build //:site --override_module=brand=../brand
-```
+Six handwritten guides in `src/`, grouped the way `SUMMARY.md` lists them:
 
-## Structure
+| Page | File | What it answers |
+|---|---|---|
+| Overview | `intro.md` | What fastverk is, what is available, what is not documented yet |
+| Quick start | `quickstart.md` | How to point a Bazel workspace at the module registry |
+| Agent runs | `runs.md` | The run file, admission, leases, the merge check and its limits |
+| Agent coordination | `agents.md` | The tool reference for the coordination server |
+| Where it runs | `install.md` | Your AWS account or ours, machine identity, what leaves the network |
+| Repository map | `repositories.md` | Which repository holds which part of the code |
 
-- `src/` — handwritten guides (overview, platform, constellation, ship
-  vehicles, quick-start, philosophy), seeded from the org profile.
-- `theme/` — staged from `@brand//mdbook:theme` at build time (not committed).
-- `src/reference/` — **generated** (gitignored): each module's committed stardoc
-  `docs/*.md`, harvested by [`tools/harvest-reference.sh`](tools/harvest-reference.sh)
-  into a Reference section. Run it before building:
+## What is not here, and why
 
-  ```sh
-  ./tools/harvest-reference.sh        # local sibling checkouts, or `gh api` in CI
-  bazel build //:site --override_module=brand=../brand
-  ```
+- **The `rules_*` reference and the module catalogue.** tomato-bazel publishes both
+  at [docs.tbzl.dev](https://docs.tbzl.dev/reference/modules/), generated for every
+  module. This site links there and no longer harvests a copy, so `tools/` is gone
+  and nothing in `src/` is generated.
+- **The repository migration record** (import maps, retirement mechanics,
+  reconciliation notes). Each repository's own `LEDGER.md` holds its provenance.
+  `repositories.md` says only where things live now.
+- **Private repository names, and modules owned by other organisations.**
 
-  The nightly + `repository_dispatch` rebuilds re-harvest, so API docs track the
-  modules. The **module catalog** (registry-harvested) is the remaining layer.
+## Rules for a page
+
+The lines, the three products and their statuses come from
+[`BRAND.md` in `fastverk/site`](https://github.com/fastverk/site/blob/main/BRAND.md).
+The overview repeats them; change them there first.
+
+- Say what is not built or not documented, on the page where a reader would look for it.
+- Label a claim with tomato-bazel's
+  [evidence labels](https://docs.tbzl.dev/concepts/evidence/) when it matters:
+  proved, tested, assumed, direction. Give the scope next to the label.
+- Link only to what an anonymous visitor can open.
+- A version number in an example goes stale. Link the modules reference beside it.
+- The registry is `https://registry.tbzl.dev/`.
+
+## Old URLs
+
+Every page an earlier version published redirects, through `[output.html.redirect]`
+in `book.toml`: the folded guides to the page that replaced them, and the ten
+`/reference/rules_*.html` pages and the catalogue to docs.tbzl.dev.
 
 ## Publishing
 
-`.github/workflows/docs.yml` builds the book and deploys to GitHub Pages
-(custom domain `docs.fastverk.com`). It rebuilds on push, **nightly** (catalog
-freshness), manual dispatch, and **`repository_dispatch: docs-rebuild`** — which
-other constellation repos fire on change/release/deploy:
+`.github/workflows/docs.yml` builds the book and deploys to GitHub Pages (custom
+domain `docs.fastverk.com`) on every push to `main` that touches the book. It also
+runs nightly and on `repository_dispatch: docs-rebuild`; those two triggers date
+from the harvested catalogue and now only re-publish the same pages.
 
-```sh
-gh api repos/fastverk/docs/dispatches -f event_type=docs-rebuild
-```
-
-(wired centrally via `rules_ci`'s `fastverk_project` once the dep ratchet lands).
+To check a change without Bazel, a plain `mdbook build` works if you drop the
+`additional-css` line (the theme is staged by the Bazel build, not committed).

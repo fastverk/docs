@@ -1,29 +1,30 @@
 # Quick start
 
-Wire the fastverk registry into your Bazel build, then add the modules you need.
+Point a Bazel workspace at the module registry and build. This takes three
+edits and needs no account.
 
-## 1. Add the registry chain
+## 1. Add the registry
 
-`.bazelrc`:
+In `.bazelrc`, ahead of the Bazel Central Registry:
 
 ```
-common --registry=https://registry.fastverk.com/
+common --registry=https://registry.tbzl.dev/
 common --registry=https://bcr.bazel.build/
 ```
 
-## 2. Depend on modules
+Bazel consults registries left to right, so a module present in both resolves
+from `registry.tbzl.dev` first.
 
-`MODULE.bazel`:
+## 2. Depend on a module
+
+In `MODULE.bazel`:
 
 ```python
 bazel_dep(name = "rules_uv", version = "0.7.4")
-bazel_dep(name = "rules_cloudformation", version = "0.8.0")
-# … etc.
 ```
 
-See each module's API reference for module-specific setup (toolchains,
-extensions, `use_repo`). To find where a module's source lives after the
-repo collapse, see **[Ship vehicles](vehicles.md)**.
+Versions move. The [modules reference](https://docs.tbzl.dev/reference/modules/)
+lists the current version of every module, with its rules and setup.
 
 ## 3. Build
 
@@ -31,9 +32,19 @@ repo collapse, see **[Ship vehicles](vehicles.md)**.
 bazel build //...
 ```
 
-A fresh checkout / CI resolves every fastverk module from the registry — no git
-submodules, no `local_path_override`. To hack on one locally, override it ad hoc:
+A fresh checkout resolves every module from the registry. There are no git
+submodules and no `local_path_override`. To work on a module locally, override
+it for one invocation:
 
 ```sh
-bazel build //… --override_module=<name>=path/to/<name>
+bazel build //... --override_module=<name>=path/to/<name>
 ```
+
+## Next
+
+- [Using the registry](https://docs.tbzl.dev/using-the-registry/) explains how
+  versions are pinned and served.
+- Remote execution and the shared cache are not documented yet. The free tier
+  starts with a [sign-in](https://app.fastverk.com/account).
+- [Agent runs](runs.md) describes what happens once agents work on the
+  repository.

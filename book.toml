@@ -1,7 +1,7 @@
 [book]
 title = "fastverk"
 authors = ["fastverk"]
-description = "Agents that behave. Coding agents inside real limits, and every test a change could affect run before anything merges."
+description = "Documentation for fastverk: coding agents with a budget, a lease and a merge check, on a Bazel codebase."
 language = "en"
 src = "src"
 
@@ -12,3 +12,23 @@ additional-css = ["theme/css/custom.css"]
 no-section-label = true
 git-repository-url = "https://github.com/fastverk"
 edit-url-template = "https://github.com/fastverk/docs/edit/main/{path}"
+
+# Every page an earlier version published still lands somewhere. The guides that
+# were folded go to the page that replaced them; the rules_* catalogue and the
+# per-module reference go to tomato-bazel, which now publishes both.
+[output.html.redirect]
+"/platform.html" = "install.html"
+"/constellation.html" = "https://docs.tbzl.dev/reference/modules/"
+"/vehicles.html" = "repositories.html"
+"/consolidation.html" = "repositories.html"
+"/philosophy.html" = "index.html"
+"/reference/rules_mdbook.html" = "https://docs.tbzl.dev/reference/modules/rules_mdbook/"
+"/reference/rules_cloudformation.html" = "https://docs.tbzl.dev/reference/modules/rules_cloudformation/"
+"/reference/rules_gitlab.html" = "https://docs.tbzl.dev/reference/modules/rules_gitlab/"
+"/reference/rules_jsonschema.html" = "https://docs.tbzl.dev/reference/modules/rules_jsonschema/"
+"/reference/rules_uv.html" = "https://docs.tbzl.dev/reference/modules/rules_uv/"
+"/reference/rules_openapi.html" = "https://docs.tbzl.dev/reference/modules/rules_openapi/"
+"/reference/rules_bun.html" = "https://docs.tbzl.dev/reference/modules/rules_bun/"
+"/reference/rules_postgres.html" = "https://docs.tbzl.dev/reference/modules/rules_postgres/"
+"/reference/rules_rdf.html" = "https://docs.tbzl.dev/reference/modules/rules_rdf/"
+"/reference/rules_jena.html" = "https://docs.tbzl.dev/reference/modules/rules_jena/"

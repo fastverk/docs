@@ -1,9 +1,9 @@
 # fastverk/docs — the docs.fastverk.com site.
 #
 # A Bazel-native mdBook (rules_mdbook) themed with the brand
-# (@brand//mdbook:theme). Guides are handwritten; per-module API reference is
-# stardoc-generated (a follow-up); the module catalog is harvested from the
-# bazel-registry. Built by `bazel build //:site` and published to GitHub Pages.
+# (@brand//mdbook:theme). Every page is handwritten. The rules_* reference and
+# the module catalogue are published at docs.tbzl.dev and linked, not copied.
+# Built by `bazel build //:site` and published to GitHub Pages.
 module(
     name = "fastverk_docs",
     version = "0.0.0",
