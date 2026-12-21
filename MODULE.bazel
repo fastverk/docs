@@ -9,15 +9,41 @@ module(
     version = "0.0.0",
 )
 
-# fastverk_mdbook (the brand-themed mdBook macro) comes from rules_fastverk;
-# it wraps rules_mdbook + stages @brand//mdbook:theme. brand 0.3.0 carries the
-# theme. All resolve from the registry (no overrides needed).
-bazel_dep(name = "rules_tomato", version = "0.1.0")
+# tomato_mdbook (rules_tomato) wraps rules_mdbook and stages @brand//mdbook:theme.
+# brand 0.4.0 renamed the theme's font files, which rules_tomato 0.1.2 knows
+# about; the two move together. All resolve from the registry, no overrides.
+bazel_dep(name = "rules_tomato", version = "0.1.2")
 bazel_dep(name = "rules_mdbook", version = "0.3.1")
-bazel_dep(name = "brand", version = "0.3.1")
+bazel_dep(name = "brand", version = "0.4.0")
+
 # stardoc for the per-module API reference layer (wired in a follow-up).
 bazel_dep(name = "stardoc", version = "0.7.2")
 bazel_dep(name = "bazel_skylib", version = "1.8.2")
+
+# Since brand 0.4.0 the theme is generated at build time, not shipped as static
+# files, and encoding the brand skin compiles protoc from source. The build
+# runner has no host C++ toolchain, so register the hermetic zig one, as
+# fastverk/brand does for itself (.bazelrc carries the paired flags). brand's
+# own registration is dev-only and does not reach a module that depends on it.
+bazel_dep(name = "hermetic_cc_toolchain", version = "4.1.0")
+
+zig_toolchains = use_extension("@hermetic_cc_toolchain//toolchain:ext.bzl", "toolchains")
+use_repo(zig_toolchains, "zig_sdk")
+
+register_toolchains(
+    "@zig_sdk//toolchain:linux_amd64_gnu.2.28",
+    "@zig_sdk//toolchain:linux_arm64_gnu.2.28",
+)
+
+# The theme's generators are Python, and their wheels are locked for 3.12. A
+# dependency's `is_default` is ignored, so the root module has to say it.
+bazel_dep(name = "rules_python", version = "1.7.0")
+
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+python.toolchain(
+    is_default = True,
+    python_version = "3.12",
+)
 
 # Hermetic mdbook + mdbook-mermaid.
 mdbook = use_extension("@rules_mdbook//mdbook:extensions.bzl", "mdbook")
