@@ -10,6 +10,15 @@ default-theme = "navy"
 preferred-dark-theme = "navy"
 additional-css = ["theme/css/custom.css"]
 no-section-label = true
+# mdBook 0.5 publishes every asset under a content-hashed name. The brand theme's
+# font stylesheet asks for its two fonts by plain name (url("brand-medium.ttf")),
+# and mdBook does not rewrite that, so with hashing on both requests return 404
+# and every page falls back to the system font. Off, the files keep their names.
+# The cost: asset names no longer change with content, so a returning reader can
+# see the previous stylesheet until the host's cache expires (ten minutes on
+# GitHub Pages). Turn it back on once the theme uses mdBook's
+# {{ resource "fonts/…" }} form for those two URLs.
+hash-files = false
 git-repository-url = "https://github.com/fastverk"
 edit-url-template = "https://github.com/fastverk/docs/edit/main/{path}"
 
